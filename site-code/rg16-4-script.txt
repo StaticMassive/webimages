@@ -1,0 +1,48 @@
+<script>(function(){var d=document,r=d.getElementById("radio-genie");if(!r||r.dataset.on)return;r.dataset.on=1;
+var q=function(e,s){return Array.prototype.slice.call(e.querySelectorAll(s))};
+var still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function play(v,force){if((still&&!force)||(v.hasAttribute("data-still")&&innerWidth<=700))return;if(!v.src&&v.dataset.src)v.src=v.dataset.src;var p=v.play();p&&p.catch&&p.catch(function(){})}
+function see(el,f,m){new IntersectionObserver(function(es){f(es[es.length-1].isIntersecting)},{rootMargin:m||"120px"}).observe(el)}
+q(d,".rgn video[data-poster]").forEach(function(v){see(v,function(on){if(on&&!v.poster)v.poster=v.dataset.poster},"900px")});
+q(d,".rgn video[data-loop]").forEach(function(v){see(v,function(on){on?play(v):v.pause()})});
+/* top picture: light up one feature at a time and show it on the radio's screen */
+var ob=d.querySelector(".rgn-orb"),sq=["themes","boot","games","finder"],si=0,sv0=false;
+function lit(k){q(ob,"[data-f]").forEach(function(e){e.classList.toggle("rgn-on",e.dataset.f===k)})}
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches){lit(sq[0]);see(ob,function(on){sv0=on},"0px");setInterval(function(){if(sv0){si=(si+1)%sq.length;lit(sq[si])}},3200)}
+/* pick a feature, see its clip. The fourth tab holds the home screens: all of them on a computer, one at a time on a phone. */
+q(d,".rgn-st").forEach(function(s){var b=q(s,"button"),v=q(s,".rgn-stage>*"),t=q(s,".rgn-t"),c=s.querySelector(".rgn-cap"),cur=0,vis=false,ti=0,tm;
+function homes(on){clearTimeout(tm);if(!on){t.forEach(function(m){m.pause()});return}
+var one=innerWidth<=700;t.forEach(function(m,i){m.loop=!one;m.classList.toggle("rgn-now",i===ti);if(!one||i===ti){if(!m.poster)m.poster=m.dataset.poster;play(m)}else m.pause()});if(!one&&!still)tm=setTimeout(function(){set(0)},10500)}
+function go(){v.forEach(function(m,i){m.classList.toggle("rgn-on",i===cur);b[i].setAttribute("aria-pressed",i===cur);if(i===3)homes(cur===3&&vis);else if(i===cur&&vis)play(m);else m.pause()})}
+function set(i){cur=i;if(c)c.textContent=b[i].lastChild.textContent;if(v[i].readyState)v[i].currentTime=0;go()}
+b.forEach(function(x,i){x.addEventListener("click",function(){set(i)});if(i<3)v[i].addEventListener("ended",function(){if(i===cur)set((i+1)%(innerWidth<=700?3:4))})});
+t.forEach(function(m){m.addEventListener("ended",function(){ti=(ti+1)%t.length;homes(true)})});
+see(s,function(on){vis=on;go()})});
+/* games: the cover plays the real game under the mouse, or in the middle of a phone screen, then goes back */
+(function(){var s=d.getElementById("rgn-games"),N=s.dataset.n,k="color",g=q(s,".rgn-g"),sw=q(s,"[data-c]"),vis=false,tk=0;
+function off(c){var v=c.querySelector("video");if(v){v.pause();v.removeAttribute("src");v.load();v.remove()}c.classList.remove("rgn-pop")}
+function on(c,pop){if(c.querySelector("video"))return;var v=d.createElement("video"),u=N+"games/"+k+"/"+c.dataset.g;v.muted=v.loop=v.playsInline=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("aria-label",c.querySelector("h3").firstChild.textContent+" being played");v.poster=u+".webp";
+if(pop){var a=c.parentNode.getBoundingClientRect(),r=c.getBoundingClientRect(),x=-.45*r.width;x=Math.max(a.left-r.left,Math.min(a.right-r.left-1.9*r.width,x));c.style.setProperty("--x",x+"px");c.style.setProperty("--a",k==="bw"?"2":"960/544");c.classList.add("rgn-pop")}
+c.querySelector(".rgn-gv").appendChild(v);if(!still){v.src=u+".mp4";play(v)}}
+function only(l,pop){g.forEach(function(c){if(l.indexOf(c)<0)off(c)});l.forEach(function(c){on(c,pop)})}
+var mouse=matchMedia("(hover:hover) and (pointer:fine)");function phone(){return innerWidth<=700||!mouse.matches}
+function mid(){tk=0;if(!phone())return;if(!vis)return only([]);var h=innerHeight/2,m=null,n=1e9;g.forEach(function(c){var r=c.querySelector(".rgn-gv").getBoundingClientRect(),y=Math.abs(r.top+r.height/2-h);if(y<n-2){n=y;m=r.top}});
+only(n<innerHeight*.3?g.filter(function(c){return Math.abs(c.querySelector(".rgn-gv").getBoundingClientRect().top-m)<4}).slice(0,innerWidth<=700?2:1):[])}
+function ask(){if(!tk)tk=requestAnimationFrame(mid)}
+addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);see(s,function(o){vis=o;ask()},"0px");
+g.forEach(function(c){c.addEventListener("mouseenter",function(){if(!phone())only([c],true)});c.addEventListener("mouseleave",function(){if(!phone())only([])});c.addEventListener("focus",function(){if(!phone())only([c],true)});c.addEventListener("blur",function(){if(!phone())only([])})});
+sw.forEach(function(b){b.addEventListener("click",function(){k=b.dataset.c;sw.forEach(function(x){x.setAttribute("aria-pressed",x===b)});only([]);if(phone())ask();else only([g[0]],true)})})})();
+/* Quad Finder: sound on and off. Turning it on starts the clip over so the beeps make sense. */
+var sb=d.querySelector(".rgn-sb"),sv=d.querySelector(".rgn-snd");
+sb.addEventListener("click",function(){var on=sv.muted;if(!sv.src)sv.src=sv.dataset.src;sv.muted=!on;if(on){sv.volume=.6;sv.currentTime=0}play(sv,1);sb.setAttribute("aria-pressed",on);sb.lastChild.textContent=on?"Sound off":"Play with sound"});
+/* Get it for Mac / Windows: open the panel. Without <dialog>, the links just go to the buy section. */
+q(d,"[data-os]").forEach(function(b){b.addEventListener("click",function(e){var g=d.getElementById("rgn-"+b.dataset.os);if(!g||!g.showModal)return;e.preventDefault();q(d,".rgn-dlg[open]").forEach(function(o){o.close()});g.showModal();g.scrollTop=0})});
+q(d,".rgn-dlg").forEach(function(g){g.querySelector(".rgn-x").addEventListener("click",function(){g.close()});g.addEventListener("click",function(e){if(e.target===g){var c=g.getBoundingClientRect();if(e.clientX<c.left||e.clientX>c.right||e.clientY<c.top||e.clientY>c.bottom)g.close()}})});
+/* Buy: put one copy in the cart, then go straight to checkout. If anything fails, the link opens the product page. */
+q(d,"[data-buy]").forEach(function(a){a.addEventListener("click",function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(a.dataset.wait)return;a.dataset.wait=1;var t=a.textContent;a.textContent="Opening checkout\u2026";
+function back(){delete a.dataset.wait;a.textContent=t}
+addEventListener("pageshow",function(p){if(p.persisted)back()});
+var cur=(location.pathname.match(/^\/[a-z]{2}-[a-z]{3}(?=\/)/)||[""])[0];
+fetch(cur+"/cart/add.js",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({items:[{id:a.dataset.buy,quantity:1}]})}).then(function(r){return r.ok?1:r.json().then(function(j){if(j.code!=="CART_QUANTITY_TOO_HIGH")throw 0})}).then(function(){var f=d.createElement("form"),b=d.createElement("input");f.method="post";f.action=cur+"/cart";b.type="hidden";b.name="checkout";b.value="";f.appendChild(b);d.body.appendChild(f);f.submit()}).catch(function(){back();location.href=a.href})})});
+})();
+</script>
