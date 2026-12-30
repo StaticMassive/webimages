@@ -195,4 +195,4 @@
 @media(min-width:701px) and (max-width:900px){.rgn .rgn-g16 img{aspect-ratio:3/2;object-fit:cover}.rgn #rgn-games .rgn-l{font-size:14.5px}.rgn-sg2 button{font-size:16px;padding-inline:12px}.rgn .rgn-cs{flex-wrap:nowrap}.rgn-sg2{flex:none}.rgn .rgn-cs p{font-size:13.5px}.rgn .rgn-g16 p{font-size:12.5px;line-height:1.2;margin-top:2px}.rgn .rgn-g16 h3{margin-top:6px}}
 @media(min-width:701px) and (max-height:700px){.rgn #rgn-play,.rgn #rgn-finder{padding-block:18px}.rgn .rgn-aph{margin-top:10px}.rgn-sig{grid-template-columns:1fr 1fr 1.3fr}.rgn .rgn-sig figcaption{grid-column:auto;font-size:12.5px;line-height:1.25}.rgn #rgn-finder .rgn-ol{gap:10px}.rgn #rgn-finder .rgn-ol p{line-height:1.35;margin-top:3px}.rgn #rgn-finder .rgn-fg{margin-top:10px}}
 @media(max-width:600px){.rgn .rgn-orb .rgn-gx{top:auto}}
-[id*="custom-html-b333b1bb"]{display:none}</style>
+</style>
